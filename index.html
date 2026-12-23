@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Phone Ate My Life</title>
+<style>
+* {box-sizing:border-box}
+body {
+ margin:0;background:#17152e;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+h2 {color:#ffe66d;margin:12px}
+#game {
+ width:100%;max-width:850px;height:auto;
+ background:#292653;border:3px solid #9b7aff;
+ border-radius:15px;touch-action:none;
+}
+#message {color:#ffe66d;font-weight:bold;min-height:25px}
+button {
+ border:0;border-radius:14px;padding:14px 24px;
+ margin:8px;background:#ffce4b;
+ font-weight:bold;font-size:17px;
+}
+#start {background:#72edb0}
+</style>
+</head>
+<body>
+<h2>📱 PHONE ATE MY LIFE!</h2>
+<div id="message">Bobo! Your phone is hungry! 😂</div>
+<canvas id="game" width="800" height="450"></canvas>
+<div>
+<button id="jump">⬆ JUMP</button>
+<button id="start">▶ START / RESTART</button>
+</div>
+<p>Escape the notifications! Don't get eaten! 🤣</p>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const msg=document.getElementById("message");
+
+let playing=false,score=0,frame=0;
+let player={x:110,y:310,vy:0,ground:true};
+let obstacles=[],monster=10;
+const floor=365;
+
+function start(){
+ playing=true;score=0;frame=0;monster=10;
+ player.y=310;player.vy=0;player.ground=true;
+ obstacles=[];
+ msg.textContent="RUN BOBO! THE PHONE IS HUNGRY! 😂";
+}
+function jump(){
+ if(!playing){start();return}
+ if(player.ground){
+  player.vy=-14;player.ground=false;
+ }
+}
+document.getElementById("start").onclick=start;
+document.getElementById("jump").addEventListener("pointerdown",jump);
+canvas.addEventListener("pointerdown",jump);
+
+function spawn(){
+ const choices=["🔔","💬","❤️","📧","😂","⚠️","📞"];
+ obstacles.push({x:820,emoji:choices[Math.floor(Math.random()*choices.length)]});
+}
+function draw(){
+ ctx.clearRect(0,0,800,450);
+ ctx.fillStyle="#292653";ctx.fillRect(0,0,800,450);
+
+ ctx.fillStyle="#4c4382";
+ for(let i=0;i<8;i++){
+  ctx.fillRect(i*110,90+(i%3)*30,60,5);
+ }
+ ctx.fillStyle="#8065b8";ctx.fillRect(0,floor,800,85);
+ ctx.fillStyle="#bba5ff";ctx.fillRect(0,floor,800,6);
+
+ // Evil smartphone
+ ctx.font="88px Arial";
+ ctx.fillText("📱",monster,floor+4);
+ ctx.font="14px Arial";ctx.fillStyle="white";
+ ctx.fillText("HUNGRY!",monster+12,floor+25);
+
+ // Bobo
+ ctx.font="48px Arial";
+ ctx.fillText("🤪",player.x,player.y+38);
+ ctx.font="14px Arial";ctx.fillStyle="white";
+ ctx.fillText("BOBO",player.x,player.y+55);
+
+ // Obstacles
+ obstacles.forEach(o=>{
+  ctx.font="38px Arial";ctx.fillText(o.emoji,o.x,floor-5);
+ });
+
+ ctx.fillStyle="white";ctx.font="bold 22px Arial";
+ ctx.fillText("SCORE: "+score,20,35);
+
+ if(!playing){
+  ctx.fillStyle="rgba(0,0,0,.5)";
+  ctx.fillRect(0,0,800,450);
+  ctx.textAlign="center";ctx.fillStyle="#ffe66d";
+  ctx.font="bold 35px Arial";
+  ctx.fillText("PHONE ATE MY LIFE!",400,190);
+  ctx.font="20px Arial";ctx.fillStyle="white";
+  ctx.fillText("Press START to play",400,230);
+  ctx.textAlign="left";
+ }
+}
+function update(){
+ if(!playing)return;
+ frame++;score++;
+ player.y+=player.vy;player.vy+=0.7;
+ if(player.y>=310){
+  player.y=310;player.vy=0;player.ground=true;
+ }
+ if(frame%85===0)spawn();
+ obstacles.forEach(o=>o.x-=5);
+ obstacles=obstacles.filter(o=>o.x>-60);
+
+ for(const o of obstacles){
+  if(o.x<player.x+35 && o.x>player.x-25 && player.y+38>floor-45){
+   playing=false;
+   msg.textContent="😂 BOBO GOT EATEN! SCORE: "+score;
+  }
+ }
+ monster=Math.min(65,monster+0.015);
+ if(monster>=64){
+  playing=false;
+  msg.textContent="📱 THE PHONE CAUGHT YOU! SCORE: "+score;
+ }
+ if(frame%400===0){
+  const jokes=[
+   "🚨 999+ NOTIFICATIONS!",
+   "😂 YOUR PHONE HAS NO CHILL!",
+   "🍌 EVEN YOUR BANANA IS CALLING!",
+   "💀 BATTERY: 1% BUT STILL ANGRY!"
+  ];
+  msg.textContent=jokes[Math.floor(Math.random()*jokes.length)];
+ }
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+loop();
+</script>
+</body>
+</html>
